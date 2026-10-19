@@ -1,6 +1,6 @@
 package com.mycompany.harmonicatalog;
 
-public class PodcastMusik extends KaryaMusik {
+public class PodcastMusik extends KaryaMusik implements DapatDibagikan {
     private String namaHost;
     private int nomorEpisode;
 
@@ -31,7 +31,6 @@ public class PodcastMusik extends KaryaMusik {
         }
     }
 
-    
     @Override
     public void putarPratinjau() {
         System.out.println(" -> [PODCAST EPISODE] Memutar Eps #" + nomorEpisode + " bersama host " + namaHost + " - Topik: " + getJudul());
@@ -41,5 +40,15 @@ public class PodcastMusik extends KaryaMusik {
     public void tampilkanInfo() {
         super.tampilkanInfo();
         System.out.printf(" Tipe: PODCAST (Eps %d) | Host: %-13s |%n", nomorEpisode, namaHost);
+    }
+
+    @Override
+    public void hitungEstimasiPendapatan() {
+        System.out.println(" -> [Info Royalti] Pendapatan Podcast dihitung dari sponsor iklan per episode.");
+    }
+
+    @Override
+    public void bagikanKeSosmed(String platformSosmed) {
+        System.out.println(" -> [Share] Episode podcast '" + getJudul() + "' (Host: " + namaHost + ") berhasil dibagikan ke " + platformSosmed + ".");
     }
 }

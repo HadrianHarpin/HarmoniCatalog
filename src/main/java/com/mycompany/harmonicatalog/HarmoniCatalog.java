@@ -14,6 +14,7 @@ public class HarmoniCatalog {
                 list[i].getArtis().toLowerCase().contains(keyword.toLowerCase())) {
                 list[i].tampilkanInfo();
                 list[i].putarPratinjau();
+                list[i].hitungEstimasiPendapatan();
                 ditemukan = true;
             }
         }
@@ -32,6 +33,7 @@ public class HarmoniCatalog {
             if (list[i].getTahunRilis() == tahun) {
                 list[i].tampilkanInfo();
                 list[i].putarPratinjau();
+                list[i].hitungEstimasiPendapatan();
                 ditemukan = true;
             }
         }
@@ -40,7 +42,6 @@ public class HarmoniCatalog {
         }
         System.out.println("---------------------------------------------------------------------------------------------------------");
     }
-    
     
     public static void simulasiPutarKarya(KaryaMusik karya) {
         System.out.println("[Sistem Audio] Menginisialisasi player...");
@@ -61,10 +62,10 @@ public class HarmoniCatalog {
 
         do {
             System.out.println("\n=======================================================================");
-            System.out.println("          SISTEM MANAJEMEN KATALOG KATALOG MUSIK (HARMONI CATALOG)     ");
+            System.out.println("         SISTEM MANAJEMEN KATALOG MUSIK (HARMONI CATALOG)        ");
             System.out.println("=======================================================================");
             System.out.println("1. Tambah Data Karya Musik Baru");
-            System.out.println("2. Tampilkan Seluruh Katalog Musik");
+            System.out.println("2. Tampilkan Seluruh Katalog Musik (Demo Abstract & Interface + instanceof)");
             System.out.println("3. Cari Karya Musik");
             System.out.println("4. Simulasi Pemutaran Karya");
             System.out.println("5. Keluar");
@@ -136,17 +137,30 @@ public class HarmoniCatalog {
 
                 case 2:
                     System.out.println("\n=========================================================================================================");
-                    System.out.println("                                      DAFTAR KATALOG KARYA MUSIK                                         ");
+                    System.out.println("                                     DAFTAR KATALOG KARYA MUSIK                                          ");
                     System.out.println("=========================================================================================================");
                     if (totalKarya == 0) {
                         System.out.println("Katalog masih kosong.");
                     } else {
                         for (int i = 0; i < totalKarya; i++) {
+                            System.out.print((i + 1) + ". ");
                             daftarKarya[i].tampilkanInfo();
                             daftarKarya[i].putarPratinjau();
+                            
+                            daftarKarya[i].hitungEstimasiPendapatan();
+                            
+                            if (daftarKarya[i] instanceof DapatDidownload) {
+                                DapatDidownload itemDownload = (DapatDidownload) daftarKarya[i];
+                                itemDownload.prosesDownload();
+                            }
+
+                            if (daftarKarya[i] instanceof DapatDibagikan) {
+                                DapatDibagikan itemShare = (DapatDibagikan) daftarKarya[i];
+                                itemShare.bagikanKeSosmed("WhatsApp");
+                            }
+                            System.out.println("---------------------------------------------------------------------------------------------------------");
                         }
                     }
-                    System.out.println("=========================================================================================================");
                     System.out.println("Total Objek Berhasil Dibuat (Static Counter): " + KaryaMusik.getTotalKaryaCount());
                     System.out.println("=========================================================================================================");
                     break;

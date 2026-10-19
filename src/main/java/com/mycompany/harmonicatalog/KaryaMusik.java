@@ -1,14 +1,12 @@
 package com.mycompany.harmonicatalog;
 
-public class KaryaMusik {
+public abstract class KaryaMusik {
     private String judul;
     private String artis;
     private int tahunRilis;
     private String genre;
 
-    
     private static int totalKaryaCount = 0;
-
 
     public KaryaMusik(String judul, String artis, int tahunRilis, String genre) {
         this.judul = judul;
@@ -18,12 +16,10 @@ public class KaryaMusik {
         totalKaryaCount++;
     }
 
-    
     public static int getTotalKaryaCount() {
         return totalKaryaCount;
     }
 
-    
     public String getJudul() {
         return judul;
     }
@@ -72,4 +68,6 @@ public class KaryaMusik {
     public void tampilkanInfo() {
         System.out.printf("| %-22s | %-18s | %-6d | %-10s |", judul, artis, tahunRilis, genre);
     }
+
+    public abstract void hitungEstimasiPendapatan();
 }
