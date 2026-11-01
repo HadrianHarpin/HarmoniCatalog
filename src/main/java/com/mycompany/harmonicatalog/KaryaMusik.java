@@ -8,7 +8,7 @@ public abstract class KaryaMusik {
 
     private static int totalKaryaCount = 0;
 
-    public KaryaMusik(String judul, String artis, int tahunRilis, String genre) {
+    public KaryaMusik(String judul, String artis, int tahunRilis, String genre) throws Exception {
         this.judul = judul;
         this.artis = artis;
         setTahunRilis(tahunRilis);
@@ -44,12 +44,11 @@ public abstract class KaryaMusik {
         return tahunRilis;
     }
 
-    public void setTahunRilis(int tahunRilis) {
+    public void setTahunRilis(int tahunRilis) throws Exception {
         if (tahunRilis >= 1900 && tahunRilis <= 2026) {
             this.tahunRilis = tahunRilis;
         } else {
-            System.out.println("[Peringatan] Tahun rilis tidak valid! Set ke tahun default (2024).");
-            this.tahunRilis = 2024;
+            throw new Exception("Tahun rilis tidak valid! Harus berada di antara tahun 1900 dan 2026.");
         }
     }
 

@@ -4,7 +4,7 @@ public class LaguSingle extends KaryaMusik implements DapatDidownload, DapatDiba
     private int durasiDetik;
     private String platformEksklusif;
 
-    public LaguSingle(String judul, String artis, int tahunRilis, String genre, int durasiDetik, String platformEksklusif) {
+    public LaguSingle(String judul, String artis, int tahunRilis, String genre, int durasiDetik, String platformEksklusif) throws Exception {
         super(judul, artis, tahunRilis, genre);
         setDurasiDetik(durasiDetik);
         this.platformEksklusif = platformEksklusif;
@@ -14,12 +14,11 @@ public class LaguSingle extends KaryaMusik implements DapatDidownload, DapatDiba
         return durasiDetik;
     }
 
-    public void setDurasiDetik(int durasiDetik) {
+    public void setDurasiDetik(int durasiDetik) throws Exception {
         if (durasiDetik > 0) {
             this.durasiDetik = durasiDetik;
         } else {
-            System.out.println("[Peringatan] Durasi harus lebih dari 0 detik! Set ke default (180 detik).");
-            this.durasiDetik = 180;
+            throw new Exception("Durasi single harus lebih dari 0 detik!");
         }
     }
 

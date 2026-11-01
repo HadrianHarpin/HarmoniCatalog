@@ -4,7 +4,7 @@ public class PodcastMusik extends KaryaMusik implements DapatDibagikan {
     private String namaHost;
     private int nomorEpisode;
 
-    public PodcastMusik(String judul, String artis, int tahunRilis, String genre, String namaHost, int nomorEpisode) {
+    public PodcastMusik(String judul, String artis, int tahunRilis, String genre, String namaHost, int nomorEpisode) throws Exception {
         super(judul, artis, tahunRilis, genre);
         this.namaHost = namaHost;
         setNomorEpisode(nomorEpisode);
@@ -22,12 +22,11 @@ public class PodcastMusik extends KaryaMusik implements DapatDibagikan {
         return nomorEpisode;
     }
 
-    public void setNomorEpisode(int nomorEpisode) {
+    public void setNomorEpisode(int nomorEpisode) throws Exception {
         if (nomorEpisode > 0) {
             this.nomorEpisode = nomorEpisode;
         } else {
-            System.out.println("[Peringatan] Nomor episode harus lebih dari 0! Set ke default (1).");
-            this.nomorEpisode = 1;
+            throw new Exception("Nomor episode podcast harus lebih dari 0!");
         }
     }
 
