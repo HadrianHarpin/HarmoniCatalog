@@ -4,7 +4,7 @@ public class AlbumMusik extends KaryaMusik implements DapatDidownload {
     private int jumlahLagu;
     private String namaLabel;
 
-    public AlbumMusik(String judul, String artis, int tahunRilis, String genre, int jumlahLagu, String namaLabel) {
+    public AlbumMusik(String judul, String artis, int tahunRilis, String genre, int jumlahLagu, String namaLabel) throws Exception {
         super(judul, artis, tahunRilis, genre);
         setJumlahLagu(jumlahLagu);
         this.namaLabel = namaLabel;
@@ -14,12 +14,11 @@ public class AlbumMusik extends KaryaMusik implements DapatDidownload {
         return jumlahLagu;
     }
 
-    public void setJumlahLagu(int jumlahLagu) {
+    public void setJumlahLagu(int jumlahLagu) throws Exception {
         if (jumlahLagu > 0) {
             this.jumlahLagu = jumlahLagu;
         } else {
-            System.out.println("[Peringatan] Jumlah lagu album minimal 1! Set ke default (1).");
-            this.jumlahLagu = 1;
+            throw new Exception("Jumlah lagu album minimal harus 1 track!");
         }
     }
 
