@@ -1,64 +1,40 @@
 package com.mycompany.harmonicatalog;
 
-import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.InputMismatchException;
 import java.util.Scanner;
 
 public class HarmoniCatalog {
-    
-    public static void cariKarya(ArrayList<KaryaMusik> list, String keyword) throws KaryaMusikTidakDitemukanException {
-        boolean ditemukan = false;
-        System.out.println("\n---------------------------------------------------------------------------------------------------------");
-        System.out.println("HASIL PENCARIAN BERDASARKAN KATA KUNCI: \"" + keyword + "\"");
-        System.out.println("---------------------------------------------------------------------------------------------------------");
-        
-        for (int i = 0; i < list.size(); i++) {
-            if (list.get(i).getJudul().toLowerCase().contains(keyword.toLowerCase()) ||  
-                list.get(i).getArtis().toLowerCase().contains(keyword.toLowerCase())) {
-                list.get(i).tampilkanInfo();
-                list.get(i).putarPratinjau();
-                list.get(i).hitungEstimasiPendapatan();
-                ditemukan = true;
-            }
-        }
-        
-        if (!ditemukan) {
-            throw new KaryaMusikTidakDitemukanException("Gagal: Karya musik dengan kata kunci \"" + keyword + "\" tidak ditemukan.");
-        }
-        System.out.println("---------------------------------------------------------------------------------------------------------");
-    }
 
     public static void main(String[] args) {
         Scanner scanner = new Scanner(System.in);
         
-        ArrayList<KaryaMusik> daftarKarya = new ArrayList<>();
-        
-        HashMap<String, String> dataPendengar = new HashMap<>();
+        ManajemenHarmoni harmoniManager = new ManajemenHarmoni("Harmoni Music Label & Catalog");
+        harmoniManager.bukaLabel();
 
         try {
-            daftarKarya.add(new LaguSingle("Hati-Hati di Jalan", "Tulus", 2022, "Pop", 242, "Spotify"));
-            daftarKarya.add(new AlbumMusik("Manusia", "Tulus", 2022, "Pop", 10, "Trinity Optima"));
-            daftarKarya.add(new PodcastMusik("Membuka Pikiran", "Deddy Corbuzier", 2024, "Talkshow", "Deddy Corbuzier", 45));
-            
-            dataPendengar.put("USER001", "Hadrian Harpin");
-            dataPendengar.put("USER002", "Budi Santoso");
-            dataPendengar.put("USER003", "Siti Aminah");
+            harmoniManager.tambahKarya(new LaguSingle("Hati-Hati di Jalan", "Tulus", 2022, "Pop", 242, "Spotify"));
+            harmoniManager.tambahKarya(new AlbumMusik("Manusia", "Tulus", 2022, "Pop", 10, "Trinity Optima"));
+            harmoniManager.tambahKarya(new PodcastMusik("Membuka Pikiran", "Deddy Corbuzier", 2024, "Talkshow", "Deddy Corbuzier", 45));
+            harmoniManager.tambahKarya(new LaguSingle("Somewhere Only We Know", "Keane", 2004, "Alternative Rock", 237, "Apple Music"));
+
+            harmoniManager.tambahPendengar(new Pendengar("USER001", "Hadrian Harpin"));
+            harmoniManager.tambahPendengar(new Pendengar("USER002", "Budi Santoso"));
+            harmoniManager.tambahPendengar(new Pendengar("USER003", "Siti Aminah"));
         } catch (Exception e) {
-            System.out.println("Gagal inisialisasi data: " + e.getMessage());
+            System.out.println("Gagal inisialisasi data awal: " + e.getMessage());
         }
 
         int pilihan = 0;
 
         do {
             System.out.println("\n=======================================================================");
-            System.out.println("         SISTEM MANAJEMEN KATALOG MUSIK (HARMONI CATALOG)        ");
+            System.out.println("         SISTEM MANAJEMEN KATALOG MUSIK (HARMONI CATALOG)              ");
             System.out.println("=======================================================================");
             System.out.println("1. Tambah Data Karya Musik Baru");
-            System.out.println("2. Tampilkan Seluruh Katalog Musik (ArrayList)");
+            System.out.println("2. Tampilkan Seluruh Katalog Musik");
             System.out.println("3. Cari Karya Musik (Demo Custom Exception)");
             System.out.println("4. Manajemen Data Pendengar (Demo HashMap)");
-            System.out.println("5. Simulasi Pemutaran Karya");
+            System.out.println("5. Simulasi Sesi Streaming (Demo Association)");
             System.out.println("6. Keluar");
             System.out.print("Pilih menu (1-6): ");
 
@@ -97,8 +73,7 @@ public class HarmoniCatalog {
                             System.out.print("Platform Eksklusif       : ");
                             String platform = scanner.nextLine();
 
-                            daftarKarya.add(new LaguSingle(judul, artis, tahun, genre, durasi, platform));
-                            System.out.println("-> Single Berhasil Ditambahkan ke ArrayList!");
+                            harmoniManager.tambahKarya(new LaguSingle(judul, artis, tahun, genre, durasi, platform));
                             
                         } else if (tipe == 2) {
                             System.out.print("Masukkan Jumlah Track    : ");
@@ -107,8 +82,7 @@ public class HarmoniCatalog {
                             System.out.print("Nama Record Label        : ");
                             String label = scanner.nextLine();
 
-                            daftarKarya.add(new AlbumMusik(judul, artis, tahun, genre, jumlahTrack, label));
-                            System.out.println("-> Album Berhasil Ditambahkan ke ArrayList!");
+                            harmoniManager.tambahKarya(new AlbumMusik(judul, artis, tahun, genre, jumlahTrack, label));
                             
                         } else if (tipe == 3) {
                             System.out.print("Masukkan Nama Host       : ");
@@ -117,8 +91,7 @@ public class HarmoniCatalog {
                             int eps = scanner.nextInt();
                             scanner.nextLine();
 
-                            daftarKarya.add(new PodcastMusik(judul, artis, tahun, genre, host, eps));
-                            System.out.println("-> Podcast Musik Berhasil Ditambahkan ke ArrayList!");
+                            harmoniManager.tambahKarya(new PodcastMusik(judul, artis, tahun, genre, host, eps));
                             
                         } else {
                             System.out.println("Pilihan tipe tidak valid!");
@@ -127,100 +100,73 @@ public class HarmoniCatalog {
 
                     case 2:
                         System.out.println("\n=========================================================================================================");
-                        System.out.println("                                    DAFTAR KATALOG KARYA MUSIK (ARRAYLIST)                                ");
+                        System.out.println("                                      DAFTAR KATALOG KARYA MUSIK                                         ");
                         System.out.println("=========================================================================================================");
-                        if (daftarKarya.isEmpty()) {
-                            System.out.println("Katalog masih kosong.");
-                        } else {
-                            for (int i = 0; i < daftarKarya.size(); i++) {
-                                System.out.print((i + 1) + ". ");
-                                daftarKarya.get(i).tampilkanInfo();
-                                daftarKarya.get(i).putarPratinjau();
-                                daftarKarya.get(i).hitungEstimasiPendapatan();
-                                
-                                if (daftarKarya.get(i) instanceof DapatDidownload) {
-                                    DapatDidownload itemDownload = (DapatDidownload) daftarKarya.get(i);
-                                    itemDownload.prosesDownload();
-                                }
-
-                                if (daftarKarya.get(i) instanceof DapatDibagikan) {
-                                    DapatDibagikan itemShare = (DapatDibagikan) daftarKarya.get(i);
-                                    itemShare.bagikanKeSosmed("WhatsApp");
-                                }
-                                System.out.println("---------------------------------------------------------------------------------------------------------");
-                            }
-                        }
-                        System.out.println("Total Objek dalam ArrayList: " + daftarKarya.size() + " (Static Counter: " + KaryaMusik.getTotalKaryaCount() + ")");
+                        harmoniManager.lihatSemuaKarya();
+                        System.out.println("Total Objek dalam Katalog: " + harmoniManager.getJumlahKarya() + " (Static Counter: " + KaryaMusik.getTotalKaryaCount() + ")");
                         System.out.println("=========================================================================================================");
                         break;
 
                     case 3:
-                        System.out.println("\n--- Menu Pencarian Karya Musik (Try-Catch-Finally & Custom Exception) ---");
+                        System.out.println("\n--- Menu Pencarian Karya Musik (Try-Catch & Custom Exception) ---");
                         System.out.print("Masukkan Kata Kunci Judul/Artis: ");
                         String keyword = scanner.nextLine();
                         
                         try {
-                            cariKarya(daftarKarya, keyword);
+                            harmoniManager.cariKarya(keyword);
                         } catch (KaryaMusikTidakDitemukanException e) {
                             System.out.println("[Peringatan Exception] " + e.getMessage());
-                        } finally {
-                            System.out.println("[Blok Finally] Sesi pencarian katalog selesai dieksekusi.");
                         }
                         break;
 
                     case 4:
                         System.out.println("\n--- Manajemen Data Pendengar (Demo HashMap) ---");
-                        System.out.println("1. Tambah Pendengar Baru (.put)");
-                        System.out.println("2. Cari Pendengar via ID (.containsKey & .get)");
-                        System.out.println("3. Tampilkan Semua Pendengar (.keySet & .size)");
+                        System.out.println("1. Tambah Pendengar Baru");
+                        System.out.println("2. Cari Pendengar via ID");
+                        System.out.println("3. Tampilkan Semua Pendengar");
                         System.out.print("Pilih opsi manajemen (1-3): ");
                         int menuHashMap = scanner.nextInt();
                         scanner.nextLine();
 
                         if (menuHashMap == 1) {
-                            System.out.print("Masukkan ID Pendengar (sebagai Key)   : ");
+                            System.out.print("Masukkan ID Pendengar (Key) : ");
                             String idKey = scanner.nextLine();
-                            System.out.print("Masukkan Nama Lengkap (sebagai Value): ");
+                            System.out.print("Masukkan Nama Lengkap (Val) : ");
                             String namaVal = scanner.nextLine();
 
-                            dataPendengar.put(idKey, namaVal);
-                            System.out.println("-> Berhasil menambahkan data pendengar ke HashMap!");
+                            harmoniManager.tambahPendengar(new Pendengar(idKey, namaVal));
                         } else if (menuHashMap == 2) {
                             System.out.print("Masukkan ID Pendengar yang dicari: ");
-                            String searchId = scanner.nextLine();
-
-                            if (dataPendengar.containsKey(searchId)) {
-                                System.out.println("-> Ditemukan! Nama Pendengar: " + dataPendengar.get(searchId));
-                            } else {
-                                System.out.println("-> Pendengar dengan ID '" + searchId + "' tidak terdaftar.");
-                            }
+                            harmoniManager.cariPendengar(scanner.nextLine());
                         } else if (menuHashMap == 3) {
-                            System.out.println("Total Pendengar Terdaftar: " + dataPendengar.size());
-                            for (String keyId : dataPendengar.keySet()) {
-                                System.out.println("- ID: " + keyId + " | Nama: " + dataPendengar.get(keyId));
-                            }
+                            harmoniManager.lihatSemuaPendengar();
                         } else {
                             System.out.println("Pilihan menu HashMap tidak valid!");
                         }
                         break;
 
                     case 5:
-                        if (daftarKarya.isEmpty()) {
-                            System.out.println("\nKatalog masih kosong.");
-                            break;
-                        }
-                        System.out.println("\n--- SIMULASI PEMUTARAN KARYA ---");
-                        for (int i = 0; i < daftarKarya.size(); i++) {
-                            System.out.printf("%d. %s - %s [%s]%n", (i + 1), daftarKarya.get(i).getJudul(), daftarKarya.get(i).getArtis(), daftarKarya.get(i).getClass().getSimpleName());
-                        }
-                        System.out.print("Pilih nomor karya yang ingin diputar: ");
-                        int indeks = scanner.nextInt() - 1;
-                        scanner.nextLine();
+                        System.out.println("\n--- SIMULASI SESI STREAMING (Demo Association) ---");
+                        System.out.print("Masukkan ID Pendengar: ");
+                        String inputId = scanner.nextLine();
+                        Pendengar peminjam = harmoniManager.getPendengar(inputId);
 
-                        if (indeks >= 0 && indeks < daftarKarya.size()) {
-                            daftarKarya.get(indeks).putarPratinjau();
+                        if (peminjam == null) {
+                            System.out.println("Gagal: Pendengar belum terdaftar di sistem.");
+                        } else if (harmoniManager.getJumlahKarya() == 0) {
+                            System.out.println("Gagal: Belum ada karya musik di katalog.");
                         } else {
-                            System.out.println("Indeks tidak ditemukan!");
+                            harmoniManager.lihatSemuaKarya();
+                            System.out.print("Pilih nomor karya yang ingin distreaming: ");
+                            int noKarya = scanner.nextInt() - 1;
+                            scanner.nextLine();
+
+                            if (noKarya >= 0 && noKarya < harmoniManager.getJumlahKarya()) {
+                                KaryaMusik itemKarya = harmoniManager.getKaryaInt(noKarya);
+                                TransaksiStreaming.prosesStreaming(peminjam, itemKarya);
+                            } else {
+                                System.out.println("Nomor karya tidak valid!");
+                            }
                         }
                         break;
 
@@ -234,7 +180,7 @@ public class HarmoniCatalog {
 
             } catch (InputMismatchException e) {
                 System.out.println("[ERROR SISTEM] Input tidak valid! Harap masukkan format angka yang sesuai.");
-                scanner.nextLine(); // Clear buffer
+                scanner.nextLine();
             } catch (Exception e) {
                 System.out.println("[ERROR SISTEM] Terjadi kesalahan: " + e.getMessage());
             }
