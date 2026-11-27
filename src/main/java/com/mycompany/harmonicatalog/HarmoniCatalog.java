@@ -7,21 +7,25 @@ public class HarmoniCatalog {
 
     public static void main(String[] args) {
         Scanner scanner = new Scanner(System.in);
-        
+
         ManajemenHarmoni harmoniManager = new ManajemenHarmoni("Harmoni Music Label & Catalog");
         harmoniManager.bukaLabel();
 
-        try {
-            harmoniManager.tambahKarya(new LaguSingle("Hati-Hati di Jalan", "Tulus", 2022, "Pop", 242, "Spotify"));
-            harmoniManager.tambahKarya(new AlbumMusik("Manusia", "Tulus", 2022, "Pop", 10, "Trinity Optima"));
-            harmoniManager.tambahKarya(new PodcastMusik("Membuka Pikiran", "Deddy Corbuzier", 2024, "Talkshow", "Deddy Corbuzier", 45));
-            harmoniManager.tambahKarya(new LaguSingle("Somewhere Only We Know", "Keane", 2004, "Alternative Rock", 237, "Apple Music"));
+        boolean berhasilMuat = harmoniManager.muatDataDariFile();
 
-            harmoniManager.tambahPendengar(new Pendengar("USER001", "Hadrian Harpin"));
-            harmoniManager.tambahPendengar(new Pendengar("USER002", "Budi Santoso"));
-            harmoniManager.tambahPendengar(new Pendengar("USER003", "Siti Aminah"));
-        } catch (Exception e) {
-            System.out.println("Gagal inisialisasi data awal: " + e.getMessage());
+        if (!berhasilMuat) {
+            try {
+                harmoniManager.tambahKarya(new LaguSingle("Hati-Hati di Jalan", "Tulus", 2022, "Pop", 242, "Spotify"));
+                harmoniManager.tambahKarya(new AlbumMusik("Manusia", "Tulus", 2022, "Pop", 10, "Trinity Optima"));
+                harmoniManager.tambahKarya(new PodcastMusik("Membuka Pikiran", "Deddy Corbuzier", 2024, "Talkshow", "Deddy Corbuzier", 45));
+                harmoniManager.tambahKarya(new LaguSingle("Somewhere Only We Know", "Keane", 2004, "Alternative Rock", 237, "Apple Music"));
+
+                harmoniManager.tambahPendengar(new Pendengar("USER001", "Hadrian Harpin"));
+                harmoniManager.tambahPendengar(new Pendengar("USER002", "Budi Santoso"));
+                harmoniManager.tambahPendengar(new Pendengar("USER003", "Siti Aminah"));
+            } catch (Exception e) {
+                System.out.println("Gagal inisialisasi data awal: " + e.getMessage());
+            }
         }
 
         int pilihan = 0;
@@ -34,9 +38,10 @@ public class HarmoniCatalog {
             System.out.println("2. Tampilkan Seluruh Katalog Musik");
             System.out.println("3. Cari Karya Musik (Demo Custom Exception)");
             System.out.println("4. Manajemen Data Pendengar (Demo HashMap)");
-            System.out.println("5. Simulasi Sesi Streaming (Demo Association)");
-            System.out.println("6. Keluar");
-            System.out.print("Pilih menu (1-6): ");
+            System.out.println("5. Simulasi Sesi Streaming (Demo Association & File Write)");
+            System.out.println("6. Baca File Log Streaming (Demo File I/O Teks)");
+            System.out.println("7. Simpan & Keluar (Demo Serialization)");
+            System.out.print("Pilih menu (1-7): ");
 
             try {
                 if (scanner.hasNextInt()) {
@@ -54,7 +59,7 @@ public class HarmoniCatalog {
                         System.out.println("3. Podcast Musik");
                         System.out.print("Pilih tipe (1-3): ");
                         int tipe = scanner.nextInt();
-                        scanner.nextLine(); 
+                        scanner.nextLine();
 
                         System.out.print("Masukkan Judul Karya     : ");
                         String judul = scanner.nextLine();
@@ -74,7 +79,7 @@ public class HarmoniCatalog {
                             String platform = scanner.nextLine();
 
                             harmoniManager.tambahKarya(new LaguSingle(judul, artis, tahun, genre, durasi, platform));
-                            
+
                         } else if (tipe == 2) {
                             System.out.print("Masukkan Jumlah Track    : ");
                             int jumlahTrack = scanner.nextInt();
@@ -83,7 +88,7 @@ public class HarmoniCatalog {
                             String label = scanner.nextLine();
 
                             harmoniManager.tambahKarya(new AlbumMusik(judul, artis, tahun, genre, jumlahTrack, label));
-                            
+
                         } else if (tipe == 3) {
                             System.out.print("Masukkan Nama Host       : ");
                             String host = scanner.nextLine();
@@ -92,7 +97,7 @@ public class HarmoniCatalog {
                             scanner.nextLine();
 
                             harmoniManager.tambahKarya(new PodcastMusik(judul, artis, tahun, genre, host, eps));
-                            
+
                         } else {
                             System.out.println("Pilihan tipe tidak valid!");
                         }
@@ -111,7 +116,7 @@ public class HarmoniCatalog {
                         System.out.println("\n--- Menu Pencarian Karya Musik (Try-Catch & Custom Exception) ---");
                         System.out.print("Masukkan Kata Kunci Judul/Artis: ");
                         String keyword = scanner.nextLine();
-                        
+
                         try {
                             harmoniManager.cariKarya(keyword);
                         } catch (KaryaMusikTidakDitemukanException e) {
@@ -171,7 +176,13 @@ public class HarmoniCatalog {
                         break;
 
                     case 6:
-                        System.out.println("\nTerima kasih telah menggunakan HarmoniCatalog!");
+                        harmoniManager.bacaLogStreaming();
+                        break;
+
+                    case 7:
+                        System.out.println("\nMenyimpan data katalog dan pendengar ke penyimpanan...");
+                        harmoniManager.simpanDataKeFile();
+                        System.out.println("Terima kasih telah menggunakan HarmoniCatalog!");
                         break;
 
                     default:
@@ -185,7 +196,7 @@ public class HarmoniCatalog {
                 System.out.println("[ERROR SISTEM] Terjadi kesalahan: " + e.getMessage());
             }
 
-        } while (pilihan != 6);
+        } while (pilihan != 7);
 
         scanner.close();
     }

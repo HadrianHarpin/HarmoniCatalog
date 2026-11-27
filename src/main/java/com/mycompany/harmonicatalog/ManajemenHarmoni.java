@@ -1,13 +1,18 @@
 package com.mycompany.harmonicatalog;
 
+import java.io.*;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.Scanner;
 
 public class ManajemenHarmoni {
+    private static final String DATA_FILE = "data_harmoni.dat";
+    private static final String LOG_FILE = "log_streaming.txt";
+
     private String namaLabel;
-    private StudioRekaman studioUtama; 
-    private ArrayList<KaryaMusik> daftarKarya; 
-    private HashMap<String, Pendengar> dataPendengar; 
+    private StudioRekaman studioUtama;
+    private ArrayList<KaryaMusik> daftarKarya;
+    private HashMap<String, Pendengar> dataPendengar;
 
     public ManajemenHarmoni(String namaLabel) {
         this.namaLabel = namaLabel;
@@ -60,8 +65,8 @@ public class ManajemenHarmoni {
         System.out.println("---------------------------------------------------------------------------------------------------------");
 
         for (KaryaMusik k : daftarKarya) {
-            if (k.getJudul().toLowerCase().contains(keyword.toLowerCase()) || 
-                k.getArtis().toLowerCase().contains(keyword.toLowerCase())) {
+            if (k.getJudul().toLowerCase().contains(keyword.toLowerCase())
+                    || k.getArtis().toLowerCase().contains(keyword.toLowerCase())) {
                 k.tampilkanInfo();
                 k.putarPratinjau();
                 k.hitungEstimasiPendapatan();
@@ -87,6 +92,90 @@ public class ManajemenHarmoni {
         System.out.println("Total Pendengar Terdaftar: " + dataPendengar.size());
         for (Pendengar p : dataPendengar.values()) {
             System.out.println("- ID: " + p.getIdPendengar() + " | Nama: " + p.getNama());
+        }
+    }
+
+    // --- SERIALIZATION: Menyimpan ArrayList & HashMap ke file biner (.dat) ---
+    public void simpanDataKeFile() {
+        ObjectOutputStream mesinPembeku = null;
+        try {
+            FileOutputStream fileKeluar = new FileOutputStream(DATA_FILE);
+            mesinPembeku = new ObjectOutputStream(fileKeluar);
+            mesinPembeku.writeObject(this.daftarKarya);
+            mesinPembeku.writeObject(this.dataPendengar);
+            System.out.println("-> [SERIALIZATION] Data katalog (" + daftarKarya.size() + " karya) & pendengar ("
+                    + dataPendengar.size() + " user) berhasil disimpan ke '" + DATA_FILE + "'.");
+        } catch (Exception e) {
+            System.out.println("-> [ERROR SERIALIZATION] Gagal menyimpan data: " + e.getMessage());
+        } finally {
+            if (mesinPembeku != null) {
+                try {
+                    mesinPembeku.close();
+                } catch (Exception e) {
+                    System.out.println("-> [ERROR SERIALIZATION] Gagal menutup stream: " + e.getMessage());
+                }
+            }
+        }
+    }
+
+    // --- DESERIALIZATION: Memuat kembali data dari file biner (.dat) ---
+    @SuppressWarnings("unchecked")
+    public boolean muatDataDariFile() {
+        File cekFile = new File(DATA_FILE);
+        if (!cekFile.exists()) {
+            System.out.println("-> [DESERIALIZATION] File '" + DATA_FILE + "' belum ditemukan. Menggunakan data awal.");
+            return false;
+        }
+
+        ObjectInputStream mesinPembangkit = null;
+        try {
+            FileInputStream fileMasuk = new FileInputStream(cekFile);
+            mesinPembangkit = new ObjectInputStream(fileMasuk);
+
+            this.daftarKarya = (ArrayList<KaryaMusik>) mesinPembangkit.readObject();
+            this.dataPendengar = (HashMap<String, Pendengar>) mesinPembangkit.readObject();
+            KaryaMusik.setTotalKaryaCount(this.daftarKarya.size());
+
+            System.out.println("-> [DESERIALIZATION] Data berhasil dimuat dari '" + DATA_FILE + "' ("
+                    + daftarKarya.size() + " karya, " + dataPendengar.size() + " pendengar).");
+            return true;
+        } catch (Exception e) {
+            System.out.println("-> [ERROR DESERIALIZATION] Gagal memuat data: " + e.getMessage());
+            return false;
+        } finally {
+            if (mesinPembangkit != null) {
+                try {
+                    mesinPembangkit.close();
+                } catch (Exception e) {
+                    System.out.println("-> [ERROR DESERIALIZATION] Gagal menutup stream: " + e.getMessage());
+                }
+            }
+        }
+    }
+
+    // --- FILE I/O TEKS (READ): Membaca isi file log (.txt) menggunakan File & Scanner ---
+    public void bacaLogStreaming() {
+        System.out.println("\n--- Riwayat Log Sesi Streaming (" + LOG_FILE + ") ---");
+        File fileLog = new File(LOG_FILE);
+        if (!fileLog.exists()) {
+            System.out.println("Belum ada file log streaming. Lakukan simulasi streaming (Menu 5) terlebih dahulu.");
+            return;
+        }
+
+        Scanner mesinBaca = null;
+        try {
+            mesinBaca = new Scanner(fileLog);
+            int nomorBaris = 1;
+            while (mesinBaca.hasNextLine()) {
+                System.out.println(nomorBaris + ". " + mesinBaca.nextLine());
+                nomorBaris++;
+            }
+        } catch (FileNotFoundException e) {
+            System.out.println("Gagal membuka file log: " + e.getMessage());
+        } finally {
+            if (mesinBaca != null) {
+                mesinBaca.close();
+            }
         }
     }
 

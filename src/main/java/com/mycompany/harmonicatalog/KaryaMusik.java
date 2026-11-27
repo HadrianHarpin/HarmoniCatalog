@@ -1,6 +1,10 @@
 package com.mycompany.harmonicatalog;
 
-public abstract class KaryaMusik {
+import java.io.Serializable;
+
+public abstract class KaryaMusik implements Serializable {
+    private static final long serialVersionUID = 1L;
+
     private String judul;
     private String artis;
     private int tahunRilis;
@@ -9,7 +13,7 @@ public abstract class KaryaMusik {
     private static int totalKaryaCount = 0;
 
     public KaryaMusik(String judul, String artis, int tahunRilis, String genre) throws Exception {
-        this.judul = judul;
+        setJudul(judul);
         this.artis = artis;
         setTahunRilis(tahunRilis);
         this.genre = genre;
@@ -18,6 +22,10 @@ public abstract class KaryaMusik {
 
     public static int getTotalKaryaCount() {
         return totalKaryaCount;
+    }
+
+    public static void setTotalKaryaCount(int count) {
+        totalKaryaCount = Math.max(0, count);
     }
 
     public String getJudul() {
@@ -59,11 +67,11 @@ public abstract class KaryaMusik {
     public void setGenre(String genre) {
         this.genre = genre;
     }
-    
+
     public void putarPratinjau() {
         System.out.println("Memutar pratinjau sampel audio untuk: " + this.judul + " oleh " + this.artis);
     }
-    
+
     public void tampilkanInfo() {
         System.out.printf("| %-22s | %-18s | %-6d | %-10s |", judul, artis, tahunRilis, genre);
     }
