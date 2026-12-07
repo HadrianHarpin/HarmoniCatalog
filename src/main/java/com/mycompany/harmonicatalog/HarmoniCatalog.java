@@ -1,25 +1,23 @@
 package com.mycompany.harmonicatalog;
 
+import java.io.IOException;
 import javafx.application.Application;
+import javafx.fxml.FXMLLoader;
 import javafx.geometry.*;
+import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.control.*;
+import javafx.scene.control.Alert.AlertType;
 import javafx.scene.input.KeyCode;
 import javafx.scene.layout.*;
 import javafx.stage.Stage;
+import javafx.stage.WindowEvent;
 
 public class HarmoniCatalog extends Application {
 
     private ManajemenHarmoni harmoniManager;
     private Stage primaryStage;
     private Scene sceneLogin;
-    private Scene sceneDashboard;
-
-    private Label lblPetugasAktif;
-    private Label lblStatistik;
-    private Label lblStatusBar;
-    private TextArea taDaftarKarya;
-    private TextField tfCari;
 
     @Override
     public void start(Stage stage) {
@@ -36,16 +34,15 @@ public class HarmoniCatalog extends Application {
                 harmoniManager.tambahKarya(new PodcastMusik("Membuka Pikiran", "Deddy Corbuzier", 2024, "Talkshow", "Deddy Corbuzier", 45));
                 harmoniManager.tambahKarya(new LaguSingle("Somewhere Only We Know", "Keane", 2004, "Alternative Rock", 237, "Apple Music"));
 
-                harmoniManager.tambahPendengar(new Pendengar("USER001", "Hadrian Harpin"));
-                harmoniManager.tambahPendengar(new Pendengar("USER002", "Budi Santoso"));
-                harmoniManager.tambahPendengar(new Pendengar("USER003", "Siti Aminah"));
+                harmoniManager.tambahPendengar(new Pendengar("USER001", "Hadrian Harpin", "hadrian@example.com"));
+                harmoniManager.tambahPendengar(new Pendengar("USER002", "Budi Santoso", "budi@example.com"));
+                harmoniManager.tambahPendengar(new Pendengar("USER003", "Siti Aminah", "siti@example.com"));
             } catch (Exception e) {
-                System.out.println("Gagal inisialisasi data awal: " + e.getMessage());
+                DialogHelper.tampilkanAlert(AlertType.ERROR, "Error Inisialisasi", e.getMessage());
             }
         }
 
         sceneLogin = buatSceneLogin();
-        sceneDashboard = buatSceneDashboard();
 
         primaryStage.setTitle("HarmoniCatalog - Login Admin");
         primaryStage.setScene(sceneLogin);
@@ -54,9 +51,17 @@ public class HarmoniCatalog extends Application {
         primaryStage.setMinHeight(320);
         primaryStage.centerOnScreen();
 
-        primaryStage.setOnCloseRequest(event -> {
-            harmoniManager.simpanDataKeFile();
-            System.out.println("Aplikasi ditutup. Data otomatis tersimpan.");
+        primaryStage.setOnCloseRequest((WindowEvent event) -> {
+            boolean yakinKeluar = DialogHelper.tampilkanKonfirmasi(
+                    "Keluar Aplikasi",
+                    "Simpan & Tutup HarmoniCatalog",
+                    "Apakah Anda yakin ingin menutup aplikasi dan menyimpan data?"
+            );
+            if (!yakinKeluar) {
+                event.consume();
+            } else {
+                harmoniManager.simpanDataKeFile();
+            }
         });
 
         primaryStage.show();
@@ -115,18 +120,14 @@ public class HarmoniCatalog extends Application {
             String user = tfUsername.getText().trim();
             String pass = pfPassword.getText();
 
+            if (user.isEmpty() || pass.isEmpty()) {
+                lblInfoLogin.setText("Username dan password wajib diisi!");
+                lblInfoLogin.setStyle("-fx-font-size: 11px; -fx-text-fill: #dc2626;");
+                return;
+            }
+
             if (user.equalsIgnoreCase("admin") && pass.equals("1234")) {
-                lblPetugasAktif.setText("Admin: " + user);
-                perbaruiTampilanKarya();
-                lblStatusBar.setText("Berhasil login sebagai " + user + ".");
-
-                primaryStage.setTitle("HarmoniCatalog - Dashboard Utama");
-                primaryStage.setScene(sceneDashboard);
-                primaryStage.setResizable(true);
-                primaryStage.setMinWidth(840);
-                primaryStage.setMinHeight(560);
-                primaryStage.centerOnScreen();
-
+                bukaDashboardFXML(user);
                 tfUsername.clear();
                 pfPassword.clear();
                 lblInfoLogin.setText("Tips: Tekan Enter untuk masuk, atau ESC untuk reset form.");
@@ -134,6 +135,7 @@ public class HarmoniCatalog extends Application {
             } else {
                 lblInfoLogin.setText("Login gagal! Gunakan username 'admin' dan password '1234'.");
                 lblInfoLogin.setStyle("-fx-font-size: 11px; -fx-text-fill: #dc2626;");
+                DialogHelper.tampilkanAlert(AlertType.ERROR, "Login Gagal", "Username atau password salah.");
             }
         };
 
@@ -147,11 +149,6 @@ public class HarmoniCatalog extends Application {
             lblInfoLogin.setStyle("-fx-font-size: 11px; -fx-text-fill: #666666;");
         });
 
-        btnLogin.setOnMouseEntered(event ->
-                btnLogin.setStyle("-fx-background-color: #1d4ed8; -fx-text-fill: white; -fx-font-weight: bold;"));
-        btnLogin.setOnMouseExited(event ->
-                btnLogin.setStyle("-fx-background-color: #2563eb; -fx-text-fill: white; -fx-font-weight: bold;"));
-
         scene.setOnKeyPressed(event -> {
             if (event.getCode() == KeyCode.ESCAPE) {
                 tfUsername.clear();
@@ -164,248 +161,38 @@ public class HarmoniCatalog extends Application {
         return scene;
     }
 
-    private Scene buatSceneDashboard() {
-        BorderPane rootDashboard = new BorderPane();
+    private void bukaDashboardFXML(String namaAdmin) {
+        try {
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("/com/mycompany/harmonicatalog/DashboardView.fxml"));
+            Parent rootDashboard = loader.load();
 
-        HBox navbar = new HBox(15);
-        navbar.setAlignment(Pos.CENTER_LEFT);
-        navbar.setPadding(new Insets(12, 20, 12, 20));
-        navbar.setStyle("-fx-background-color: #1f3a5f;");
+            DashboardController controller = loader.getController();
+            controller.initData(harmoniManager, namaAdmin, () -> {
+                primaryStage.setTitle("HarmoniCatalog - Login Admin");
+                primaryStage.setScene(sceneLogin);
+                primaryStage.setResizable(false);
+                primaryStage.setMinWidth(420);
+                primaryStage.setMinHeight(320);
+                primaryStage.setWidth(420);
+                primaryStage.setHeight(330);
+                primaryStage.centerOnScreen();
+            });
 
-        Label lblAppTitle = new Label("HARMONI CATALOG DASHBOARD");
-        lblAppTitle.setStyle("-fx-text-fill: white; -fx-font-size: 16px; -fx-font-weight: bold;");
-
-        Region spacer = new Region();
-        HBox.setHgrow(spacer, Priority.ALWAYS);
-
-        lblPetugasAktif = new Label("Admin: -");
-        lblPetugasAktif.setStyle("-fx-text-fill: #e2e8f0; -fx-font-size: 13px;");
-
-        Button btnLogout = new Button("Logout");
-        btnLogout.setStyle("-fx-background-color: #ef4444; -fx-text-fill: white; -fx-font-weight: bold;");
-
-        navbar.getChildren().addAll(lblAppTitle, spacer, lblPetugasAktif, btnLogout);
-        rootDashboard.setTop(navbar);
-
-        VBox sidebar = new VBox(12);
-        sidebar.setPadding(new Insets(15));
-        sidebar.setPrefWidth(215);
-        sidebar.setStyle("-fx-background-color: #e9eef5; -fx-border-color: #cbd5e1; -fx-border-width: 0 1 0 0;");
-
-        Label lblMenu = new Label("PANEL KONTROL");
-        lblMenu.setStyle("-fx-font-weight: bold; -fx-text-fill: #1f3a5f;");
-
-        lblStatistik = new Label();
-        lblStatistik.setStyle("-fx-font-size: 12px; -fx-text-fill: #334155;");
-
-        Button btnSimpanFile = new Button("Simpan Data (.dat)");
-        btnSimpanFile.setMaxWidth(Double.MAX_VALUE);
-
-        Button btnRefresh = new Button("Muat Ulang Daftar");
-        btnRefresh.setMaxWidth(Double.MAX_VALUE);
-
-        Label lblHintMouse = new Label("Tip: Klik ganda area daftar karya untuk refresh cepat.");
-        lblHintMouse.setWrapText(true);
-        lblHintMouse.setStyle("-fx-font-size: 11px; -fx-text-fill: #64748b;");
-
-        sidebar.getChildren().addAll(lblMenu, lblStatistik, btnSimpanFile, btnRefresh, lblHintMouse);
-        rootDashboard.setLeft(sidebar);
-
-        VBox kontenUtama = new VBox(12);
-        kontenUtama.setPadding(new Insets(15));
-
-        Label lblFormHeader = new Label("Tambah Karya Musik Baru");
-        lblFormHeader.setStyle("-fx-font-size: 14px; -fx-font-weight: bold; -fx-text-fill: #1f3a5f;");
-
-        GridPane gridKarya = new GridPane();
-        gridKarya.setHgap(10);
-        gridKarya.setVgap(8);
-
-        ComboBox<String> cbJenis = new ComboBox<>();
-        cbJenis.getItems().addAll("Lagu Single", "Album Musik", "Podcast Musik");
-        cbJenis.setValue("Lagu Single");
-        cbJenis.setPrefWidth(230);
-
-        TextField tfJudul = new TextField();
-        tfJudul.setPromptText("Contoh: Hati-Hati di Jalan");
-        tfJudul.setPrefWidth(230);
-
-        TextField tfArtis = new TextField();
-        tfArtis.setPromptText("Nama artis / band");
-
-        TextField tfTahun = new TextField();
-        tfTahun.setPromptText("Contoh: 2022");
-
-        TextField tfGenre = new TextField();
-        tfGenre.setPromptText("Contoh: Pop");
-
-        Label lblKhusus1 = new Label("Durasi (detik):");
-        TextField tfKhusus1 = new TextField();
-        tfKhusus1.setPromptText("Contoh: 242");
-
-        Label lblKhusus2 = new Label("Platform Eksklusif:");
-        TextField tfKhusus2 = new TextField();
-        tfKhusus2.setPromptText("Contoh: Spotify");
-
-        Button btnTambah = new Button("Tambah Karya");
-        btnTambah.setStyle("-fx-background-color: #16a34a; -fx-text-fill: white; -fx-font-weight: bold;");
-
-        gridKarya.add(new Label("Tipe Karya:"), 0, 0);
-        gridKarya.add(cbJenis, 1, 0);
-        gridKarya.add(new Label("Judul:"), 0, 1);
-        gridKarya.add(tfJudul, 1, 1);
-        gridKarya.add(new Label("Artis/Band:"), 0, 2);
-        gridKarya.add(tfArtis, 1, 2);
-        gridKarya.add(new Label("Tahun Rilis:"), 0, 3);
-        gridKarya.add(tfTahun, 1, 3);
-        gridKarya.add(new Label("Genre:"), 0, 4);
-        gridKarya.add(tfGenre, 1, 4);
-        gridKarya.add(lblKhusus1, 0, 5);
-        gridKarya.add(tfKhusus1, 1, 5);
-        gridKarya.add(lblKhusus2, 0, 6);
-        gridKarya.add(tfKhusus2, 1, 6);
-        gridKarya.add(btnTambah, 1, 7);
-
-        HBox barCari = new HBox(10);
-        barCari.setAlignment(Pos.CENTER_LEFT);
-        tfCari = new TextField();
-        tfCari.setPromptText("Ketik judul atau artis untuk Live Search...");
-        HBox.setHgrow(tfCari, Priority.ALWAYS);
-        barCari.getChildren().addAll(new Label("Cari Karya:"), tfCari);
-
-        taDaftarKarya = new TextArea();
-        taDaftarKarya.setEditable(false);
-        taDaftarKarya.setPrefRowCount(8);
-        taDaftarKarya.setStyle("-fx-font-family: 'Monospaced'; -fx-font-size: 12px;");
-        VBox.setVgrow(taDaftarKarya, Priority.ALWAYS);
-
-        kontenUtama.getChildren().addAll(lblFormHeader, gridKarya, barCari, taDaftarKarya);
-        rootDashboard.setCenter(kontenUtama);
-
-        HBox statusBar = new HBox();
-        statusBar.setPadding(new Insets(8, 15, 8, 15));
-        statusBar.setStyle("-fx-background-color: #f1f5f9; -fx-border-color: #cbd5e1; -fx-border-width: 1 0 0 0;");
-        lblStatusBar = new Label("Siap digunakan.");
-        lblStatusBar.setStyle("-fx-font-size: 12px; -fx-text-fill: #334155;");
-        statusBar.getChildren().add(lblStatusBar);
-        rootDashboard.setBottom(statusBar);
-
-        cbJenis.setOnAction(event -> {
-            String jenis = cbJenis.getValue();
-            if ("Lagu Single".equals(jenis)) {
-                lblKhusus1.setText("Durasi (detik):");
-                tfKhusus1.setPromptText("Contoh: 242");
-                lblKhusus2.setText("Platform Eksklusif:");
-                tfKhusus2.setPromptText("Contoh: Spotify");
-            } else if ("Album Musik".equals(jenis)) {
-                lblKhusus1.setText("Jumlah Track:");
-                tfKhusus1.setPromptText("Contoh: 10");
-                lblKhusus2.setText("Nama Record Label:");
-                tfKhusus2.setPromptText("Contoh: Trinity Optima");
-            } else {
-                lblKhusus1.setText("Nomor Episode:");
-                tfKhusus1.setPromptText("Contoh: 45");
-                lblKhusus2.setText("Nama Host:");
-                tfKhusus2.setPromptText("Contoh: Deddy Corbuzier");
-            }
-        });
-
-        btnTambah.setOnAction(event -> {
-            try {
-                String jenis = cbJenis.getValue();
-                String judul = tfJudul.getText().trim();
-                String artis = tfArtis.getText().trim();
-                String genre = tfGenre.getText().trim();
-                String khusus1Text = tfKhusus1.getText().trim();
-                String khusus2Text = tfKhusus2.getText().trim();
-
-                if (judul.isEmpty() || artis.isEmpty() || genre.isEmpty() || khusus1Text.isEmpty() || khusus2Text.isEmpty()) {
-                    lblStatusBar.setText("Gagal: Semua kolom wajib diisi!");
-                    return;
-                }
-
-                int tahun = Integer.parseInt(tfTahun.getText().trim());
-
-                if ("Lagu Single".equals(jenis)) {
-                    int durasi = Integer.parseInt(khusus1Text);
-                    harmoniManager.tambahKarya(new LaguSingle(judul, artis, tahun, genre, durasi, khusus2Text));
-                } else if ("Album Musik".equals(jenis)) {
-                    int jumlahTrack = Integer.parseInt(khusus1Text);
-                    harmoniManager.tambahKarya(new AlbumMusik(judul, artis, tahun, genre, jumlahTrack, khusus2Text));
-                } else {
-                    int eps = Integer.parseInt(khusus1Text);
-                    harmoniManager.tambahKarya(new PodcastMusik(judul, artis, tahun, genre, khusus2Text, eps));
-                }
-
-                tfJudul.clear();
-                tfArtis.clear();
-                tfTahun.clear();
-                tfGenre.clear();
-                tfKhusus1.clear();
-                tfKhusus2.clear();
-                perbaruiTampilanKarya();
-                lblStatusBar.setText("Sukses: Karya \"" + judul + "\" berhasil ditambahkan.");
-            } catch (NumberFormatException e) {
-                lblStatusBar.setText("Error: Tahun rilis dan field angka harus berupa bilangan bulat!");
-            } catch (Exception e) {
-                lblStatusBar.setText("Error: " + e.getMessage());
-            }
-        });
-
-        btnSimpanFile.setOnAction(event -> {
-            harmoniManager.simpanDataKeFile();
-            lblStatusBar.setText("Data katalog & pendengar berhasil disimpan ke data_harmoni.dat.");
-        });
-
-        btnRefresh.setOnAction(event -> {
-            tfCari.clear();
-            perbaruiTampilanKarya();
-            lblStatusBar.setText("Daftar karya berhasil dimuat ulang.");
-        });
-
-        btnLogout.setOnAction(event -> {
-            harmoniManager.simpanDataKeFile();
-            primaryStage.setTitle("HarmoniCatalog - Login Admin");
-            primaryStage.setScene(sceneLogin);
-            primaryStage.setResizable(false);
-            primaryStage.setMinWidth(420);
-            primaryStage.setMinHeight(320);
-            primaryStage.setWidth(420);
-            primaryStage.setHeight(330);
+            Scene sceneDashboard = new Scene(rootDashboard, 980, 680);
+            primaryStage.setTitle("HarmoniCatalog - Dashboard FXML");
+            primaryStage.setScene(sceneDashboard);
+            primaryStage.setResizable(true);
+            primaryStage.setMinWidth(860);
+            primaryStage.setMinHeight(580);
             primaryStage.centerOnScreen();
-        });
-
-        tfCari.setOnKeyReleased(event -> {
-            String kataKunci = tfCari.getText();
-            taDaftarKarya.setText(harmoniManager.cariKaryaLiveTeks(kataKunci));
-            lblStatusBar.setText("Filter pencarian aktif: \"" + kataKunci + "\"");
-        });
-
-        btnTambah.setOnMouseEntered(event -> {
-            btnTambah.setStyle("-fx-background-color: #15803d; -fx-text-fill: white; -fx-font-weight: bold;");
-            lblStatusBar.setText("Klik untuk menambahkan karya musik baru ke katalog.");
-        });
-        btnTambah.setOnMouseExited(event ->
-                btnTambah.setStyle("-fx-background-color: #16a34a; -fx-text-fill: white; -fx-font-weight: bold;"));
-
-        taDaftarKarya.setOnMouseClicked(event -> {
-            if (event.getClickCount() == 2) {
-                tfCari.clear();
-                perbaruiTampilanKarya();
-                lblStatusBar.setText("Double-click terdeteksi: Daftar karya disegarkan.");
-            }
-        });
-
-        return new Scene(rootDashboard, 880, 620);
-    }
-
-    private void perbaruiTampilanKarya() {
-        taDaftarKarya.setText(harmoniManager.getSemuaKaryaTeks());
-        lblStatistik.setText(
-                "Nama: " + harmoniManager.getNamaLabel() + "\n"
-                + "Total Karya : " + harmoniManager.getJumlahKarya() + "\n"
-                + "Total User  : " + harmoniManager.getJumlahPendengar()
-        );
+        } catch (IOException e) {
+            DialogHelper.tampilkanAlert(
+                    AlertType.ERROR,
+                    "LoadException / IOException",
+                    "Gagal Memuat DashboardView.fxml",
+                    e.getMessage()
+            );
+        }
     }
 
     public static void main(String[] args) {

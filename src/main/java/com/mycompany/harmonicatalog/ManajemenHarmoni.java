@@ -228,4 +228,55 @@ public class ManajemenHarmoni {
         }
         return sb.toString();
     }
+    
+    public void setNamaLabel(String namaLabel) {
+        this.namaLabel = namaLabel;
+    }
+
+    public boolean isIdPendengarTerdaftar(String id) {
+        return dataPendengar.containsKey(id);
+    }
+
+    public ArrayList<KaryaMusik> getDaftarKarya() {
+        return this.daftarKarya;
+    }
+
+    public ArrayList<Pendengar> getDaftarPendengar() {
+        return new ArrayList<>(this.dataPendengar.values());
+    }
+
+    public void hapusKarya(int index) {
+        if (index < 0 || index >= daftarKarya.size()) {
+            throw new IndexOutOfBoundsException("Indeks karya musik tidak valid.");
+        }
+        daftarKarya.remove(index);
+        KaryaMusik.setTotalKaryaCount(daftarKarya.size());
+    }
+
+    public KaryaMusik cariKaryaObjek(String judul) throws KaryaMusikTidakDitemukanException {
+        for (KaryaMusik k : daftarKarya) {
+            if (k.getJudul().equalsIgnoreCase(judul.trim())) {
+                return k;
+            }
+        }
+        throw new KaryaMusikTidakDitemukanException(
+                "Karya musik dengan judul \"" + judul + "\" tidak terdaftar di katalog."
+        );
+    }
+
+    public String bacaLogStreamingTeks() {
+        File fileLog = new File(LOG_FILE);
+        if (!fileLog.exists()) {
+            return "Belum ada catatan sesi streaming pada " + LOG_FILE + ".";
+        }
+        StringBuilder sb = new StringBuilder();
+        try (Scanner mesinBaca = new Scanner(fileLog)) {
+            while (mesinBaca.hasNextLine()) {
+                sb.append(mesinBaca.nextLine()).append("\n");
+            }
+        } catch (FileNotFoundException e) {
+            return "Gagal membaca file log: " + e.getMessage();
+        }
+        return sb.toString();
+    }
 }

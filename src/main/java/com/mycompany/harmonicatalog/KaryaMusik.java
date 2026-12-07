@@ -1,6 +1,7 @@
 package com.mycompany.harmonicatalog;
 
 import java.io.Serializable;
+import java.time.LocalDate;
 
 public abstract class KaryaMusik implements Serializable {
     private static final long serialVersionUID = 1L;
@@ -9,6 +10,10 @@ public abstract class KaryaMusik implements Serializable {
     private String artis;
     private int tahunRilis;
     private String genre;
+    private String kategori = "Umum";
+    private LocalDate tanggalMasuk;
+    private String catatan = "-";
+    private boolean tersedia = true;
 
     private static int totalKaryaCount = 0;
 
@@ -81,5 +86,47 @@ public abstract class KaryaMusik implements Serializable {
     public String getInfoTeks() {
         return String.format("Judul: %s | Artis: %s | Tahun: %d | Genre: %s",
                 getJudul(), getArtis(), getTahunRilis(), getGenre());
+    }
+    
+    public String getKategori() {
+        return (kategori == null) ? "Umum" : kategori;
+    }
+
+    public void setKategori(String kategori) {
+        this.kategori = kategori;
+    }
+
+    public LocalDate getTanggalMasuk() {
+        return tanggalMasuk;
+    }
+
+    public void setTanggalMasuk(LocalDate tanggalMasuk) {
+        this.tanggalMasuk = tanggalMasuk;
+    }
+
+    public String getCatatan() {
+        return (catatan == null || catatan.isBlank()) ? "-" : catatan;
+    }
+
+    public void setCatatan(String catatan) {
+        this.catatan = catatan;
+    }
+
+    public boolean isTersedia() {
+        return tersedia;
+    }
+
+    public void setTersedia(boolean tersedia) {
+        this.tersedia = tersedia;
+    }
+
+    public String getDetailLengkap() {
+        String tgl = (tanggalMasuk != null) ? tanggalMasuk.toString() : "-";
+        String status = tersedia ? "Tersedia untuk diputar" : "Arsip / Referensi";
+        return getInfoTeks()
+                + "\nKategori       : " + getKategori()
+                + "\nTanggal Masuk  : " + tgl
+                + "\nStatus         : " + status
+                + "\nCatatan/Sinopsis: " + getCatatan();
     }
 }

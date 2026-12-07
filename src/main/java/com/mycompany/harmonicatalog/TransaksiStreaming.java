@@ -4,6 +4,7 @@ import java.io.FileWriter;
 import java.io.IOException;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
+import java.time.LocalDate;
 
 public class TransaksiStreaming {
     private static final String LOG_FILE = "log_streaming.txt";
@@ -40,5 +41,15 @@ public class TransaksiStreaming {
                 }
             }
         }
+    }
+    
+    public static String prosesStreamingGUI(Pendengar pendengar, KaryaMusik karya, LocalDate tanggalStreaming) {
+        prosesStreaming(pendengar, karya);
+        return String.format(
+                "Pendengar : %s (%s)%nKarya     : %s - %s%nTanggal   : %s%nStatus    : Berhasil dicatat ke %s",
+                pendengar.getNama(), pendengar.getIdPendengar(),
+                karya.getJudul(), karya.getArtis(),
+                tanggalStreaming, LOG_FILE
+        );
     }
 }
