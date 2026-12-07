@@ -57,4 +57,10 @@ public class LaguSingle extends KaryaMusik implements DapatDidownload, DapatDiba
     public void bagikanKeSosmed(String platformSosmed) {
         System.out.println(" -> [Share] Tautan lagu '" + getJudul() + "' berhasil dibagikan ke " + platformSosmed + ".");
     }
+    
+    @Override
+    public String getInfoTeks() {
+        return String.format("[Single] %s - %s (%d) | %s | %d detik | %s",
+                getJudul(), getArtis(), getTahunRilis(), getGenre(), durasiDetik, platformEksklusif);
+    }
 }

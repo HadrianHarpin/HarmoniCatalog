@@ -77,4 +77,9 @@ public abstract class KaryaMusik implements Serializable {
     }
 
     public abstract void hitungEstimasiPendapatan();
+    
+    public String getInfoTeks() {
+        return String.format("Judul: %s | Artis: %s | Tahun: %d | Genre: %s",
+                getJudul(), getArtis(), getTahunRilis(), getGenre());
+    }
 }

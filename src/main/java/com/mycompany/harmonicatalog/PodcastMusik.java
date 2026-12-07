@@ -50,4 +50,10 @@ public class PodcastMusik extends KaryaMusik implements DapatDibagikan {
     public void bagikanKeSosmed(String platformSosmed) {
         System.out.println(" -> [Share] Episode podcast '" + getJudul() + "' (Host: " + namaHost + ") berhasil dibagikan ke " + platformSosmed + ".");
     }
+    
+    @Override
+    public String getInfoTeks() {
+        return String.format("[Podcast] %s - %s (%d) | %s | Eps #%d | Host: %s",
+                getJudul(), getArtis(), getTahunRilis(), getGenre(), nomorEpisode, namaHost);
+    }
 }

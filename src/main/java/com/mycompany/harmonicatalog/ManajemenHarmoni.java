@@ -95,7 +95,6 @@ public class ManajemenHarmoni {
         }
     }
 
-    // --- SERIALIZATION: Menyimpan ArrayList & HashMap ke file biner (.dat) ---
     public void simpanDataKeFile() {
         ObjectOutputStream mesinPembeku = null;
         try {
@@ -118,7 +117,6 @@ public class ManajemenHarmoni {
         }
     }
 
-    // --- DESERIALIZATION: Memuat kembali data dari file biner (.dat) ---
     @SuppressWarnings("unchecked")
     public boolean muatDataDariFile() {
         File cekFile = new File(DATA_FILE);
@@ -153,7 +151,6 @@ public class ManajemenHarmoni {
         }
     }
 
-    // --- FILE I/O TEKS (READ): Membaca isi file log (.txt) menggunakan File & Scanner ---
     public void bacaLogStreaming() {
         System.out.println("\n--- Riwayat Log Sesi Streaming (" + LOG_FILE + ") ---");
         File fileLog = new File(LOG_FILE);
@@ -189,5 +186,46 @@ public class ManajemenHarmoni {
 
     public int getJumlahKarya() {
         return daftarKarya.size();
+    }
+    
+    public String getNamaLabel() {
+        return this.namaLabel;
+    }
+
+    public int getJumlahPendengar() {
+        return this.dataPendengar.size();
+    }
+
+    public String getSemuaKaryaTeks() {
+        if (daftarKarya.isEmpty()) {
+            return "Belum ada karya musik yang tersimpan di katalog.";
+        }
+        StringBuilder sb = new StringBuilder();
+        for (int i = 0; i < daftarKarya.size(); i++) {
+            sb.append(i + 1).append(". ")
+              .append(daftarKarya.get(i).getInfoTeks())
+              .append("\n");
+        }
+        return sb.toString();
+    }
+
+    public String cariKaryaLiveTeks(String kataKunci) {
+        if (kataKunci == null || kataKunci.trim().isEmpty()) {
+            return getSemuaKaryaTeks();
+        }
+        String key = kataKunci.trim().toLowerCase();
+        StringBuilder sb = new StringBuilder();
+        int nomor = 1;
+        for (KaryaMusik k : daftarKarya) {
+            if (k.getJudul().toLowerCase().contains(key) || k.getArtis().toLowerCase().contains(key)) {
+                sb.append(nomor++).append(". ")
+                  .append(k.getInfoTeks())
+                  .append("\n");
+            }
+        }
+        if (sb.length() == 0) {
+            return "Tidak ada karya musik yang cocok dengan kata kunci: \"" + kataKunci + "\"";
+        }
+        return sb.toString();
     }
 }

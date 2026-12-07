@@ -50,4 +50,10 @@ public class AlbumMusik extends KaryaMusik implements DapatDidownload {
     public void prosesDownload() {
         System.out.println(" -> [Download] Album '" + getJudul() + "' lengkap dengan " + jumlahLagu + " track berhasil diunduh.");
     }
+    
+    @Override
+    public String getInfoTeks() {
+        return String.format("[Album] %s - %s (%d) | %s | %d track | Label: %s",
+                getJudul(), getArtis(), getTahunRilis(), getGenre(), jumlahLagu, namaLabel);
+    }
 }
